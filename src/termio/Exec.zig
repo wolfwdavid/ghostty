@@ -1580,7 +1580,10 @@ fn execCommand(
                 try args.append(alloc, "-c");
             }
 
-            try args.append(alloc, v);
+            // Copy the command for the same reason `.direct` is cloned above:
+            // the config (or an embedder's buffer) may be gone by the time the
+            // IO thread spawns the process.
+            try args.append(alloc, try alloc.dupeZ(u8, v));
             break :shell try args.toOwnedSlice(alloc);
         },
     };
